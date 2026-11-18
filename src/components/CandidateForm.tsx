@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { CheckCircle2, XCircle, Search } from 'lucide-react';
 import type { AvailabilityResult } from '@/lib/types';
 import { minutesToLabel } from '@/lib/time';
@@ -25,8 +24,6 @@ export function CandidateForm({
   onStartChange,
   onEndChange,
 }: CandidateFormProps) {
-  const [touched, setTouched] = useState(false);
-
   const startVal = parseInt(startInput, 10);
   const endVal = parseInt(endInput, 10);
   const hasValidNumbers = !Number.isNaN(startVal) && !Number.isNaN(endVal);
@@ -48,7 +45,6 @@ export function CandidateForm({
             max={1439}
             value={startInput}
             onChange={(e) => onStartChange(e.target.value)}
-            onBlur={() => setTouched(true)}
             className={`w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none transition focus:ring-2 ${
               fieldErrors.start
                 ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
@@ -73,7 +69,6 @@ export function CandidateForm({
             max={1440}
             value={endInput}
             onChange={(e) => onEndChange(e.target.value)}
-            onBlur={() => setTouched(true)}
             className={`w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none transition focus:ring-2 ${
               fieldErrors.end
                 ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
@@ -93,7 +88,6 @@ export function CandidateForm({
 
       <button
         onClick={() => {
-          setTouched(true);
           onCheck();
         }}
         className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 sm:w-auto"

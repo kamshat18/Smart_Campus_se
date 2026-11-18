@@ -3,11 +3,13 @@ import { Building2, DoorOpen } from 'lucide-react';
 import type { AvailabilityResult, CampusRoom } from '@/lib/types';
 import { checkAvailability } from '@/lib/availability';
 import { validateCandidate } from '@/lib/validation';
+import { fetchExplanation, FALLBACK, type ExplainResponse } from '@/lib/explain';
 import { INITIAL_ROOMS } from '@/lib/rooms';
 import { minutesToLabel } from '@/lib/time';
 import { Timeline } from '@/components/Timeline';
 import { ControlPanel, AddBookingForm } from '@/components/ControlPanel';
 import { CandidateForm } from '@/components/CandidateForm';
+import { ExplainPanel } from '@/components/ExplainPanel';
 import { BookingsList } from '@/components/BookingsList';
 import { RoomPicker } from '@/components/RoomPicker';
 
@@ -23,6 +25,8 @@ function App() {
   // Whether the user has pressed "Check Availability" at least once.
   // The result itself is derived live so toggling blocked/time re-evaluates.
   const [hasChecked, setHasChecked] = useState(false);
+  const [explainLoading, setExplainLoading] = useState(false);
+  const [explanation, setExplanation] = useState<ExplainResponse | null>(null);
 
   const room = rooms.find((r) => r.id === selectedRoomId) ?? rooms[0];
   // AC3 source of truth: the selected room's blocked flag.
@@ -55,6 +59,26 @@ function App() {
 
   function handleCheck() {
     setHasChecked(true);
+    setExplainLoading(true);
+    setExplanation(null);
+    const result = parsedOk ? checkAvailability(room, bookings, { start: startVal, end: endVal }, now) : null;
+    if (!result) {
+      setExplainLoading(false);
+      return;
+    }
+    fetchExplanation(result, { roomName: room.name, start: startVal, end: endVal, now })
+      .then((res) => {
+        setExplanation(res);
+        setExplainLoading(false);
+      })
+      .catch(() => {
+        setExplanation({
+          explanation: 'An AI explanation could not be generated. Please rely on the availability status shown above.',
+          source: 'fallback',
+          ok: false,
+        });
+        setExplainLoading(false);
+      });
   }
 
   function updateSelectedRoom(update: (r: CampusRoom) => CampusRoom) {
@@ -174,6 +198,9 @@ function App() {
               onStartChange={setStartInput}
               onEndChange={setEndInput}
             />
+            {hasChecked && displayedResult && (
+              <ExplainPanel loading={explainLoading} data={explanation} />
+            )}
             <BookingsList bookings={bookings} onRemove={removeBooking} />
           </div>
         </div>
