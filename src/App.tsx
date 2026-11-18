@@ -72,11 +72,7 @@ function App() {
         setExplainLoading(false);
       })
       .catch(() => {
-        setExplanation({
-          explanation: 'An AI explanation could not be generated. Please rely on the availability status shown above.',
-          source: 'fallback',
-          ok: false,
-        });
+        setExplanation(FALLBACK);
         setExplainLoading(false);
       });
   }
