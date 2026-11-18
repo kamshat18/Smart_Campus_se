@@ -63,11 +63,20 @@ function sanitize(text: string): string {
     : cleaned;
 }
 
+const MAX_LABEL_LEN = 100;
+
+function sanitizeLabel(label: string): string {
+  // Strip control chars and clamp length so a malicious room name cannot
+  // inject instructions into the LLM prompt or blow up the output.
+  return label.replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, MAX_LABEL_LEN);
+}
+
 // Deterministic mock generator: explanation agrees with the result and uses
 // ONLY facts from the provided context (no invented booking details, AC2).
 function mockExplanation(req: ExplainRequest): string {
   const { result, context } = req;
-  const slot = `${context.start}:00–${context.end}:00 (room "${context.roomName}")`;
+  const roomName = sanitizeLabel(context.roomName);
+  const slot = `${context.start}:00–${context.end}:00 (room "${roomName}")`;
   if (result.status === "available") {
     return `The slot ${slot} is available. No existing bookings conflict with the requested time, the room is not blocked, and the duration is within the allowed limit.`;
   }

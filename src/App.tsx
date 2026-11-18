@@ -62,7 +62,7 @@ function App() {
   }
 
   function handleExplain() {
-    const result = parsedOk ? liveResult : null;
+    const result = displayedResult;
     if (!result) return;
     setExplainLoading(true);
     setExplanation(null);

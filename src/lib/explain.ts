@@ -17,9 +17,15 @@ const FALLBACK_TEXT =
   'An AI explanation could not be generated. Please rely on the availability status shown above.';
 
 const MAX_LEN = 600;
+const MAX_LABEL_LEN = 100;
 
 function clamp(text: string): string {
   return text.length > MAX_LEN ? text.slice(0, MAX_LEN) : text;
+}
+
+function sanitizeLabel(label: string): string {
+  // eslint-disable-next-line no-control-regex -- intentional: strip control chars
+  return label.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, MAX_LABEL_LEN);
 }
 
 // Output validation (AC3): strip control chars, clamp length, reject empty.
@@ -46,7 +52,7 @@ export function mockExplain(
   result: AvailabilityResult,
   context: ExplainContext
 ): ExplainResponse {
-  const slot = `${context.start}:00–${context.end}:00 (room "${context.roomName}")`;
+  const slot = `${context.start}:00–${context.end}:00 (room "${sanitizeLabel(context.roomName)}")`;
   const text =
     result.status === 'available'
       ? `The slot ${slot} is available. No existing bookings conflict with the requested time, the room is not blocked, and the duration is within the allowed limit.`
