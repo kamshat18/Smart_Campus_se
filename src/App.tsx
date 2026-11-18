@@ -9,7 +9,6 @@ import { minutesToLabel } from '@/lib/time';
 import { Timeline } from '@/components/Timeline';
 import { ControlPanel, AddBookingForm } from '@/components/ControlPanel';
 import { CandidateForm } from '@/components/CandidateForm';
-import { ExplainPanel } from '@/components/ExplainPanel';
 import { BookingsList } from '@/components/BookingsList';
 import { RoomPicker } from '@/components/RoomPicker';
 
@@ -59,13 +58,14 @@ function App() {
 
   function handleCheck() {
     setHasChecked(true);
+    setExplanation(null);
+  }
+
+  function handleExplain() {
+    const result = parsedOk ? liveResult : null;
+    if (!result) return;
     setExplainLoading(true);
     setExplanation(null);
-    const result = parsedOk ? checkAvailability(room, bookings, { start: startVal, end: endVal }, now) : null;
-    if (!result) {
-      setExplainLoading(false);
-      return;
-    }
     fetchExplanation(result, { roomName: room.name, start: startVal, end: endVal, now })
       .then((res) => {
         setExplanation(res);
@@ -193,10 +193,10 @@ function App() {
               endInput={endInput}
               onStartChange={setStartInput}
               onEndChange={setEndInput}
+              onExplain={handleExplain}
+              explainLoading={explainLoading}
+              explanation={explanation}
             />
-            {hasChecked && displayedResult && (
-              <ExplainPanel loading={explainLoading} data={explanation} />
-            )}
             <BookingsList bookings={bookings} onRemove={removeBooking} />
           </div>
         </div>

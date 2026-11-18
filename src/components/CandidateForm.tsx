@@ -1,7 +1,9 @@
-import { CheckCircle2, XCircle, Search } from 'lucide-react';
+import { CheckCircle2, XCircle, Search, Sparkles } from 'lucide-react';
 import type { AvailabilityResult } from '@/lib/types';
+import type { ExplainResponse } from '@/lib/explain';
 import { minutesToLabel } from '@/lib/time';
 import { Card } from '@/components/Card';
+import { ExplainPanel } from '@/components/ExplainPanel';
 
 interface CandidateFormProps {
   now: number;
@@ -12,6 +14,9 @@ interface CandidateFormProps {
   endInput: string;
   onStartChange: (v: string) => void;
   onEndChange: (v: string) => void;
+  onExplain: () => void;
+  explainLoading: boolean;
+  explanation: ExplainResponse | null;
 }
 
 export function CandidateForm({
@@ -23,6 +28,9 @@ export function CandidateForm({
   endInput,
   onStartChange,
   onEndChange,
+  onExplain,
+  explainLoading,
+  explanation,
 }: CandidateFormProps) {
   const startVal = parseInt(startInput, 10);
   const endVal = parseInt(endInput, 10);
@@ -95,7 +103,23 @@ export function CandidateForm({
         <Search className="h-4 w-4" /> Check Availability
       </button>
 
-      {result && <ResultBadge result={result} />}
+      {result && (
+        <>
+          <ResultBadge result={result} />
+          <button
+            onClick={onExplain}
+            disabled={explainLoading}
+            className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700 transition hover:bg-sky-100 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            {explainLoading ? 'Explaining…' : 'Explain availability'}
+          </button>
+        </>
+      )}
+
+      {(explainLoading || explanation) && result && (
+        <ExplainPanel loading={explainLoading} data={explanation} />
+      )}
 
       <p className="mt-3 text-[11px] text-slate-400">
         Current simulated time: <span className="font-medium text-slate-500">{now} min</span> ({minutesToLabel(now)}). Start must be strictly after this value.

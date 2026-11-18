@@ -7,11 +7,7 @@ interface ExplainPanelProps {
   data: ExplainResponse | null;
 }
 
-const SOURCE_LABEL: Record<ExplainResponse['source'], string> = {
-  mock: 'AI-generated explanation (mock)',
-  live: 'AI-generated explanation (live)',
-  fallback: 'Explanation unavailable',
-};
+const PANEL_TITLE = 'AI-generated explanation (not a booking confirmation)';
 
 export function ExplainPanel({ loading, data }: ExplainPanelProps) {
   if (loading) {
@@ -28,18 +24,24 @@ export function ExplainPanel({ loading, data }: ExplainPanelProps) {
   if (!data) return null;
 
   const isFallback = data.source === 'fallback' || !data.ok;
+  const isMock = data.source === 'mock';
 
   return (
     <Card>
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
         {isFallback ? (
           <AlertCircle className="h-4 w-4 text-amber-500" />
         ) : (
           <Sparkles className="h-4 w-4 text-sky-500" />
         )}
         <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-          {SOURCE_LABEL[data.source]}
+          {PANEL_TITLE}
         </span>
+        {isMock && (
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
+            Mock mode
+          </span>
+        )}
       </div>
       <p
         className={`mt-1.5 text-xs leading-relaxed ${
