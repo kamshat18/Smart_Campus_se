@@ -152,7 +152,12 @@ function ResultBadge({ result }: { result: AvailabilityResult }) {
       </div>
       <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-xs text-rose-700">
         {result.reasons.map((r, i) => (
-          <li key={i}>{r}</li>
+          <li key={i}>
+            <span className="font-mono text-[10px] text-rose-500">
+              [{result.reasonCodes[i]}]
+            </span>{' '}
+            {r}
+          </li>
         ))}
       </ul>
     </div>

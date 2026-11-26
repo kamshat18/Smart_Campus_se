@@ -181,3 +181,35 @@ describe('regression: AC5 unchanged fixtures', () => {
     expect(isAvailable({ start: 630, end: 690 })).toBe(isAvailable({ start: 630, end: 690 }));
   });
 });
+
+describe('reason codes — output contract (AC1-AC6)', () => {
+  function codes({ start, end, now = DEFAULT_NOW, room = ROOM, bookings = DEFAULT_BOOKINGS }) {
+    return checkAvailability(room, bookings, { start, end }, now).reasonCodes;
+  }
+
+  it('available result has no reason codes and available=true', () => {
+    const r = checkAvailability(ROOM, [], { start: 660, end: 720 }, 540);
+    expect(r.available).toBe(true);
+    expect(r.reasonCodes).toEqual([]);
+  });
+
+  it('AC1 past start -> PAST_START', () => {
+    expect(codes({ now: 600, start: 540, end: 570 })).toContain('PAST_START');
+  });
+
+  it('AC1 out of bounds -> OUT_OF_BOUNDS', () => {
+    expect(codes({ start: 1380, end: 1441 })).toContain('OUT_OF_BOUNDS');
+  });
+
+  it('AC2 duration > 120 -> DURATION_TOO_LONG', () => {
+    expect(codes({ start: 720, end: 841, bookings: [] })).toContain('DURATION_TOO_LONG');
+  });
+
+  it('AC3 overlap -> OVERLAP', () => {
+    expect(codes({ start: 630, end: 690 })).toContain('OVERLAP');
+  });
+
+  it('AC4 blocked -> ROOM_BLOCKED', () => {
+    expect(codes({ start: 660, end: 720, room: { ...ROOM, blocked: true }, bookings: [] })).toContain('ROOM_BLOCKED');
+  });
+});

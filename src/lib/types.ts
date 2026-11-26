@@ -18,6 +18,17 @@ export interface CampusRoom extends Room {
   bookings: Booking[];
 }
 
-export type AvailabilityResult =
-  | { status: 'available'; message: string }
-  | { status: 'unavailable'; reasons: string[] };
+export type ReasonCode =
+  | 'OUT_OF_BOUNDS'
+  | 'PAST_START'
+  | 'DURATION_TOO_LONG'
+  | 'ROOM_BLOCKED'
+  | 'OVERLAP';
+
+export type AvailabilityResult = {
+  available: boolean;
+  status: 'available' | 'unavailable';
+  reasonCodes: ReasonCode[];
+  message: string;
+  reasons: string[];
+};
