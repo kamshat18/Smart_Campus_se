@@ -50,8 +50,7 @@ export function validateCandidate(
       }
       // AC2: duration limit
       if (!isWithinMaxDuration(input.start, input.end)) {
-        const duration = input.end - input.start;
-        errors.end = `Duration is ${duration} min — maximum allowed is 120 min.`;
+        errors.end = 'Duration must be 120 minutes or less.';
       }
     }
   }
