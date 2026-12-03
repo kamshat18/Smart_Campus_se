@@ -134,18 +134,24 @@ describe('regression: AC1 past time and reversed interval', () => {
 });
 
 describe('regression: AC2 duration limit', () => {
+  it('rejects a zero-minute interval', () => {
+    expect(isAvailable({ start: 720, end: 720, bookings: [] })).toBe(false);
+  });
+
   it('accepts exactly 120 minutes (AC2: maximum is 120)', () => {
     expect(isAvailable({ start: 720, end: 840, bookings: [] })).toBe(true);
   });
 
   it('rejects 121 minutes (AC2: 121 exceeds the limit)', () => {
-    expect(isAvailable({ start: 720, end: 841, bookings: [] })).toBe(false);
+    const result = checkAvailability(ROOM, [], { start: 720, end: 841 }, DEFAULT_NOW);
+    expect(result.status).toBe('unavailable');
+    expect(result.message).toContain('Duration must be 120 minutes or less');
   });
 
   it('flags 121 minutes in the form inputs (AC6)', () => {
     const result = validateCandidate({ start: 720, end: 841 }, 540);
     expect(result.candidateValid).toBe(false);
-    expect(result.fieldErrors.end).toBeDefined();
+    expect(result.fieldErrors.end).toContain('Duration must be 120 minutes or less');
   });
 });
 

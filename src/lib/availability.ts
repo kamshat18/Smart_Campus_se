@@ -29,7 +29,7 @@ export function checkAvailability(
   const duration = input.end - input.start;
   if (!isWithinMaxDuration(input.start, input.end)) {
     reasonCodes.push('DURATION_TOO_LONG');
-    reasons.push(`Duration ${duration} min exceeds the 120-minute limit.`);
+    reasons.push('Duration must be 120 minutes or less.');
   }
 
   // AC4: blocked room
