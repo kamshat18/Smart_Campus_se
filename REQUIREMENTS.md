@@ -13,7 +13,7 @@ time and duration, so that I can plan my activity.
 
 ## Acceptance Criteria
 
-| ID  | Criterion |
+| ID  | Criterio |
 |-----|-----------|
 | AC1 | Start time must be in the future. |
 | AC2 | Duration must be greater than zero and at most 120 minutes. |
